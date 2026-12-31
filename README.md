@@ -1,8 +1,18 @@
-# NetMeter
+# NetMeter — Internet usage monitor by app for Windows 10 and 11
 
-[Download NetMeter.exe](https://github.com/ar3003/NetMeter/releases/latest/download/NetMeter.exe)
+Which apps are using your internet data? NetMeter is a portable Windows network monitor that shows **download, upload and total data usage per application**. The biggest data users appear first. It works without an installer or a separate capture driver.
 
-NetMeter shows internet traffic by Windows application. Press **Start** to begin a fresh session. **Stop** freezes the totals until you start again. The refresh interval defaults to 5 seconds and can be set from 1 to 300 seconds.
+**[Download NetMeter.exe](https://github.com/ar3003/NetMeter/releases/latest/download/NetMeter.exe)** · [English guide](https://ar3003.github.io/NetMeter/) · [راهنمای فارسی و دانلود](https://ar3003.github.io/NetMeter/fa/)
+
+## نمایش مصرف اینترنت هر برنامه در ویندوز ۱۰ و ۱۱
+
+با نت‌متر ببینید کدام برنامه بیشترین حجم اینترنت را مصرف می‌کند. برای هر برنامه حجم دانلود، آپلود و مجموع مصرف از لحظهٔ شروع به‌صورت جداگانه نمایش داده می‌شود. برنامه بدون نصب اجرا می‌شود و وقتی پنجره را کوچک کنید، کنار ساعت ویندوز به کار ادامه می‌دهد.
+
+![NetMeter showing per-app download, upload and total data on Windows with sample values](docs/netmeter-windows.png)
+
+## How to track data usage by program
+
+Press **Start** to begin at zero. **Stop** freezes the totals until you start again. The refresh interval defaults to 5 seconds and can be set from 1 to 300 seconds. To measure a workday, start in the morning and review the totals before exiting.
 
 ## Run
 
