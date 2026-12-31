@@ -27,6 +27,7 @@
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
     <Compile Include="Main.cs" />
+    <Compile Include="Themes.cs" />
     <Compile Include="Traffic.cs" />
     <EmbeddedResource Include="Main.xaml"><LogicalName>Main.xaml</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="About.xaml"><LogicalName>About.xaml</LogicalName></EmbeddedResource>

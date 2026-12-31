@@ -1,28 +1,28 @@
 ﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="About NetMeter" Width="382" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
- WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="14" Background="White" Foreground="#14283F"
+ WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="14" Background="{DynamicResource Surface}" Foreground="{DynamicResource Ink}"
  UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
  <StackPanel Margin="24,24,24,20">
   <DockPanel LastChildFill="False">
-   <Border Width="48" Height="48" CornerRadius="14" Background="#087F79">
+   <Border Width="48" Height="48" CornerRadius="14" Background="{DynamicResource Accent}">
     <Path Data="M0,13 L5,13 10,3 15,20 20,9 25,9" Stroke="White" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
    </Border>
    <StackPanel Margin="13,0,0,0">
     <TextBlock Text="NetMeter" FontWeight="Bold" FontSize="21"/>
-    <TextBlock Text="Internet usage by application" Foreground="#526581" FontSize="13"/>
+    <TextBlock Text="Internet usage by application" Foreground="{DynamicResource Muted}" FontSize="13"/>
    </StackPanel>
-   <Border DockPanel.Dock="Right" Background="#E4F5F1" CornerRadius="6" VerticalAlignment="Top" Margin="0,4,0,0" Padding="8,3">
-    <TextBlock Text="v1.0.3" FontWeight="SemiBold" FontSize="12" Foreground="#05665F"/>
+   <Border DockPanel.Dock="Right" Background="{DynamicResource Tint}" CornerRadius="6" VerticalAlignment="Top" Margin="0,4,0,0" Padding="8,3">
+    <TextBlock Text="v1.0.4" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource AccentText}"/>
    </Border>
   </DockPanel>
-  <Border Height="1" Margin="0,18,0,15" Background="#E5EBF1"/>
-  <TextBlock Text="Developer on GitHub" FontSize="13" Foreground="#526581" Margin="0,0,0,9"/>
-  <Button Name="Profile" Height="46" Background="#087F79" Foreground="White" ToolTip="https://github.com/ar3003" AutomationProperties.Name="Open ar3003 on GitHub">
+  <Border Height="1" Margin="0,18,0,15" Background="{DynamicResource Edge}"/>
+  <TextBlock Text="Developer on GitHub" FontSize="13" Foreground="{DynamicResource Muted}" Margin="0,0,0,9"/>
+  <Button Name="Profile" Height="46" Background="{DynamicResource Accent}" Foreground="White" ToolTip="https://github.com/ar3003" AutomationProperties.Name="Open ar3003 on GitHub">
    <StackPanel Orientation="Horizontal">
     <TextBlock Text="github.com/ar3003" FontWeight="SemiBold" FontSize="16"/>
     <Path Margin="12,2,0,0" VerticalAlignment="Center" Data="M0,10 L10,0 M2,0 L10,0 10,8" Stroke="White" StrokeThickness="1.6" StrokeLineJoin="Round"/>
    </StackPanel>
   </Button>
-  <Button HorizontalAlignment="Right" Margin="0,16,0,0" Height="36" Name="Dismiss" Background="#EFF3F8" IsCancel="True" Width="83" FontWeight="SemiBold" Content="Close"/>
+  <Button HorizontalAlignment="Right" Margin="0,16,0,0" Height="36" Name="Dismiss" Background="{DynamicResource Hover}" IsCancel="True" Width="83" FontWeight="SemiBold" Content="Close"/>
  </StackPanel>
 </Window>

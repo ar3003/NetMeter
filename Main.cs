@@ -14,9 +14,9 @@ using System.Globalization;
 using System.Threading.Tasks;
 using Forms=System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.0.3.0")]
+[assembly: AssemblyVersion("1.0.4.0")]
 namespace NetMeter {
-public class PanelWindow {
+public partial class PanelWindow {
     public Window Window;
     readonly StackPanel list;
     readonly TextBox input;
@@ -35,7 +35,7 @@ public class PanelWindow {
     WindowState lastState=WindowState.Normal;
     bool busy;
     int seconds=5;
-    static readonly Brush teal=ColorOf("#087F79"),red=ColorOf("#BE394D"),line=ColorOf("#EAF0F5"),hover=ColorOf("#F5FAFE");
+    Row[] displayed=new Row[0];
     static Brush ColorOf(string color){var b=(SolidColorBrush)new BrushConverter().ConvertFromString(color);b.Freeze();return b;}
     T Find<T>(string key) where T:class {return Window.FindName(key) as T;}
     public PanelWindow(){
@@ -62,6 +62,7 @@ public class PanelWindow {
             if(current!=null)current.Dispose();
         };
         Interval(5);
+        SetupThemes();
         Draw(new Row[0]);
         SetupTray();
     }
@@ -113,6 +114,7 @@ public class PanelWindow {
             dialog=(Window)XamlReader.Load(stream);
         dialog.Owner=Window;
         dialog.Resources.MergedDictionaries.Add(Window.Resources);
+        dialog.SourceInitialized+=delegate{TitleTheme(dialog);};
         ((TextBlock)dialog.FindName("Message")).Text=current!=null
             ?"Minimize to keep monitoring in the tray. Exit stops monitoring and clears this session."
             :"Minimize to keep NetMeter in the tray. Exit closes the app and clears this session.";
@@ -149,6 +151,7 @@ public class PanelWindow {
         if(Window.IsVisible)dialog.Owner=Window;
         else dialog.WindowStartupLocation=WindowStartupLocation.CenterScreen;
         dialog.Resources.MergedDictionaries.Add(Window.Resources);
+        dialog.SourceInitialized+=delegate{TitleTheme(dialog);};
         ((Button)dialog.FindName("Profile")).Click+=delegate{OpenPage(dialog,"https://github.com/ar3003");};
         about=dialog;
         try { dialog.ShowDialog(); }
@@ -164,7 +167,7 @@ public class PanelWindow {
     void Style(bool on){
         tray.Text=on?"NetMeter — Monitoring":"NetMeter — Stopped";
         Find<TextBlock>("State").Text=on?"Stop":"Start";
-        toggle.Background=on?red:teal;
+        toggle.Background=Paint(on?"Danger":"Accent");
         Find<System.Windows.Shapes.Path>("Symbol").Data=Geometry.Parse(on?"M0,0 H11 V11 H0Z":"M0,0 L11,6 0,12Z");
     }
     void UpdateControls(){
@@ -219,18 +222,18 @@ public class PanelWindow {
             icons.Add(r.Name,image);
         }
         if(image!=null)return new Image{Source=image,Width=22,Height=22,Stretch=Stretch.Uniform,Margin=new Thickness(0,0,12,0)};
-        var letter=Label(r.Reason==null?r.Name.Substring(0,1).ToUpperInvariant():"?",teal,true);letter.HorizontalAlignment=HorizontalAlignment.Center;
-        return new Border{Background=ColorOf("#DCF2F0"),CornerRadius=new CornerRadius(6),Width=23,Height=23,Child=letter,Margin=new Thickness(0,0,11,0)};
+        var letter=Label(r.Reason==null?r.Name.Substring(0,1).ToUpperInvariant():"?",Paint("AccentText"),true);letter.HorizontalAlignment=HorizontalAlignment.Center;
+        return new Border{Background=Paint("Tint"),CornerRadius=new CornerRadius(6),Width=23,Height=23,Child=letter,Margin=new Thickness(0,0,11,0)};
     }
     UIElement Entry(Row r,long total){
         var grid=new Grid();
         foreach(double w in new[]{2d,1d,1d,1.08})grid.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(w,GridUnitType.Star)});
         var app=new DockPanel{Margin=new Thickness(0,0,8,0)};
         app.Children.Add(Icon(r));
-        var title=Label(r.Name,ColorOf("#1A3048"),true);
+        var title=Label(r.Name,Paint("Ink"),true);
         if(r.Reason==null){title.ToolTip=r.Name;app.Children.Add(title);}
         else {
-            var detail=Label(r.Reason+" · "+r.Protocol,ColorOf("#526581"),false);
+            var detail=Label(r.Reason+" · "+r.Protocol,Paint("Muted"),false);
             detail.FontSize=12;
             var lines=new StackPanel{VerticalAlignment=VerticalAlignment.Center};
             lines.Children.Add(title);lines.Children.Add(detail);app.Children.Add(lines);
@@ -240,7 +243,7 @@ public class PanelWindow {
         int col=0;
         foreach(var value in new[]{r.Down,r.Up,r.Total}){
             col++;
-            var num=Label(Amount(value),ColorOf(col==1?"#087F79":col==2?"#515EC1":"#14283F"),col==3);
+            var num=Label(Amount(value),Paint(col==1?"AccentText":col==2?"Upload":"Ink"),col==3);
             num.HorizontalAlignment=HorizontalAlignment.Right;num.ToolTip=value.ToString("N0")+" bytes";
             Grid.SetColumn(num,col);grid.Children.Add(num);
         }
@@ -248,13 +251,14 @@ public class PanelWindow {
         var track=new Grid{Height=3,VerticalAlignment=VerticalAlignment.Bottom,Margin=new Thickness(25,0,0,6)};
         track.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1-ratio,GridUnitType.Star)});
         track.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(ratio,GridUnitType.Star)});
-        var fill=new Border{Background=ColorOf("#65C8BE"),CornerRadius=new CornerRadius(2)};
+        var fill=new Border{Background=Paint("Bar"),CornerRadius=new CornerRadius(2)};
         Grid.SetColumn(fill,1);track.Children.Add(fill);Grid.SetColumn(track,3);grid.Children.Add(track);
-        var cell=new Border{Child=grid,Height=50,BorderBrush=line,BorderThickness=new Thickness(0,0,0,1),Background=Brushes.Transparent};
-        cell.MouseEnter+=delegate{cell.Background=hover;};cell.MouseLeave+=delegate{cell.Background=Brushes.Transparent;};
+        var cell=new Border{Child=grid,Height=50,BorderBrush=Paint("Divider"),BorderThickness=new Thickness(0,0,0,1),Background=Brushes.Transparent};
+        cell.MouseEnter+=delegate{cell.Background=Paint("Hover");};cell.MouseLeave+=delegate{cell.Background=Brushes.Transparent;};
         return cell;
     }
     public void Draw(Row[] rows){
+        displayed=rows;
         long down=rows.Sum(r=>r.Down),up=rows.Sum(r=>r.Up);
         Find<TextBlock>("Down").Text=Amount(down);Find<TextBlock>("Up").Text=Amount(up);Find<TextBlock>("Sum").Text=Amount(down+up);
         var empty=Find<TextBlock>("Empty");

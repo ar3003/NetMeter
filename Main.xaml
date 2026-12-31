@@ -1,9 +1,9 @@
 ﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="NetMeter" Width="808" Height="570" MinWidth="635" MinHeight="325" WindowStartupLocation="CenterScreen"
- FontFamily="Segoe UI" FontSize="14" Background="#F3F6FA" Foreground="#14283F" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ FontFamily="Segoe UI" FontSize="14" Background="{DynamicResource Page}" Foreground="{DynamicResource Ink}" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
  <Window.Resources>
   <Style TargetType="Button">
-   <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#35465F"/>
+   <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/>
    <Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
     <Border x:Name="Box" CornerRadius="8" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
@@ -18,59 +18,111 @@
   </Style>
   <Style TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/></Style>
   <Style x:Key="Col" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#526581"/>
+   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{DynamicResource Muted}"/>
    <Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="FontSize" Value="13"/>
   </Style>
  </Window.Resources>
  <Grid Margin="20,16,20,20">
   <Grid.RowDefinitions><RowDefinition Height="46"/><RowDefinition Height="16"/><RowDefinition/></Grid.RowDefinitions>
   <DockPanel LastChildFill="False">
-   <Border DockPanel.Dock="Left" Width="38" Height="38" CornerRadius="11" Background="#087F79">
+   <Border DockPanel.Dock="Left" Width="38" Height="38" CornerRadius="11" Background="{DynamicResource Accent}">
     <Path Data="M 0,13 L 5,13 10,3 15,20 20,9 25,9" Stroke="White" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
    </Border>
    <TextBlock DockPanel.Dock="Left" Margin="11,0,0,1" Text="NetMeter" FontWeight="Bold" FontSize="22"/>
    <Button DockPanel.Dock="Left" Name="About" Width="24" Height="24" Margin="6,2,0,0" ToolTip="About NetMeter" AutomationProperties.Name="About">
     <Grid Width="16" Height="16">
-     <Ellipse Stroke="#53817F" StrokeThickness="1.25"/>
-     <Path Stroke="#376E6B" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M8,7.5 L8,11.5"/>
-     <Ellipse Width="2" Height="2" Margin="0,4,0,0" VerticalAlignment="Top" Fill="#376E6B"/>
+     <Ellipse Stroke="{DynamicResource AccentText}" StrokeThickness="1.25"/>
+     <Path Stroke="{DynamicResource AccentText}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M8,7.5 L8,11.5"/>
+     <Ellipse Width="2" Height="2" Margin="0,4,0,0" VerticalAlignment="Top" Fill="{DynamicResource AccentText}"/>
     </Grid>
    </Button>
-   <Button DockPanel.Dock="Right" Name="Toggle" Width="110" Height="38" Background="#087F79" Foreground="White" FontWeight="SemiBold">
+   <ComboBox DockPanel.Dock="Left" Name="Theme" Margin="9,0,0,0" Width="48" Height="32"
+             AutomationProperties.Name="Color theme" ToolTip="Color theme" Cursor="Hand">
+    <ComboBox.Template>
+     <ControlTemplate TargetType="ComboBox">
+      <Grid>
+       <ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen,RelativeSource={RelativeSource TemplatedParent},Mode=TwoWay}">
+        <ToggleButton.Template>
+         <ControlTemplate TargetType="ToggleButton">
+          <Border Name="Chip" CornerRadius="8" Background="{DynamicResource Surface}" BorderThickness="1" BorderBrush="{DynamicResource Edge}">
+           <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Grid Width="19" Height="19">
+             <Path Stroke="{DynamicResource AccentText}" StrokeThickness="1.6" Data="M9.5,1 A8.5,8.5 0 1 0 9.5,18 C14,18 8,12 13,12 H14 C20,12 19,1 9.5,1 Z"/>
+             <Path Fill="{DynamicResource AccentText}" Data="M4,9 A1.4,1.4 0 1 0 6.8,9 A1.4,1.4 0 1 0 4,9 M7.3,5.6 A1.4,1.4 0 1 0 10.1,5.6 A1.4,1.4 0 1 0 7.3,5.6 M12,6.6 A1.4,1.4 0 1 0 14.8,6.6 A1.4,1.4 0 1 0 12,6.6"/>
+            </Grid>
+            <Path Margin="5,0,0,0" VerticalAlignment="Center" Stroke="{DynamicResource Muted}" StrokeThickness="1.5" Data="M0,0 L4,4 8,0"/>
+           </StackPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+           <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource AccentText}"/></Trigger>
+           <Trigger Property="IsChecked" Value="True"><Setter TargetName="Chip" Property="Background" Value="{DynamicResource Tint}"/></Trigger>
+          </ControlTemplate.Triggers>
+         </ControlTemplate>
+        </ToggleButton.Template>
+       </ToggleButton>
+       <Popup Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" VerticalOffset="5" AllowsTransparency="True" Focusable="False">
+        <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="10" Padding="5" Width="192">
+         <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer>
+        </Border>
+       </Popup>
+      </Grid>
+     </ControlTemplate>
+    </ComboBox.Template>
+    <ComboBox.ItemContainerStyle>
+     <Style TargetType="ComboBoxItem">
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
+       <Border Name="Tile" CornerRadius="6" Background="Transparent" Height="38" Padding="9,0">
+        <DockPanel>
+         <TextBlock Name="Check" Text="✓" DockPanel.Dock="Right" VerticalAlignment="Center" Visibility="Hidden" Foreground="{DynamicResource AccentText}" FontWeight="Bold"/>
+         <ContentPresenter VerticalAlignment="Center"/>
+        </DockPanel>
+       </Border>
+       <ControlTemplate.Triggers>
+        <Trigger Property="IsSelected" Value="True">
+         <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
+         <Setter TargetName="Tile" Property="Background" Value="{DynamicResource Tint}"/>
+        </Trigger>
+        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Tile" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+       </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+     </Style>
+    </ComboBox.ItemContainerStyle>
+   </ComboBox>
+   <Button DockPanel.Dock="Right" Name="Toggle" Width="110" Height="38" Background="{DynamicResource Accent}" Foreground="White" FontWeight="SemiBold">
     <StackPanel Orientation="Horizontal"><Path Name="Symbol" Fill="White" VerticalAlignment="Center" Data="M0,0 L11,6 0,12Z"/><TextBlock Name="State" Margin="10,0,0,1" Text="Start"/></StackPanel>
    </Button>
-   <Border DockPanel.Dock="Right" CornerRadius="8" Height="38" Margin="10,0,15,0" Background="White" BorderBrush="#D6DEEA" BorderThickness="1">
+   <Border DockPanel.Dock="Right" CornerRadius="8" Height="38" Margin="10,0,15,0" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Edge}" BorderThickness="1">
     <StackPanel Orientation="Horizontal">
      <Button Name="Less" Width="32" FontSize="18" Content="−" ToolTip="Decrease interval"/>
-     <TextBox Name="Seconds" Width="29" MaxLength="3" Text="5" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center" HorizontalContentAlignment="Right" FontWeight="SemiBold" ToolTip="Refresh interval in seconds (1–300)"/>
-     <TextBlock Text="s" Margin="3,0,10,0" Foreground="#64758E"/>
+     <TextBox Name="Seconds" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Ink}" Width="29" MaxLength="3" Text="5" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center" HorizontalContentAlignment="Right" FontWeight="SemiBold" ToolTip="Refresh interval in seconds (1–300)"/>
+     <TextBlock Text="s" Margin="3,0,10,0" Foreground="{DynamicResource Muted}"/>
      <Button Name="More" Width="32" FontSize="18" Content="+" ToolTip="Increase interval"/>
     </StackPanel>
    </Border>
-   <TextBlock DockPanel.Dock="Right" Text="Interval" FontSize="13" Foreground="#53657C"/>
+   <TextBlock DockPanel.Dock="Right" Text="Interval" FontSize="13" Foreground="{DynamicResource Muted}"/>
   </DockPanel>
-  <Border Grid.Row="2" Background="White" BorderBrush="#DDE5EF" BorderThickness="1" CornerRadius="13">
+  <Border Grid.Row="2" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="13">
    <Grid>
     <Grid.RowDefinitions><RowDefinition Height="46"/><RowDefinition/><RowDefinition Height="53"/></Grid.RowDefinitions>
-    <Border Background="#F8FAFD" CornerRadius="13,13,0,0" BorderThickness="0,0,0,1" BorderBrush="#E3EAF2">
+    <Border Background="{DynamicResource Header}" CornerRadius="13,13,0,0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Edge}">
      <Grid Margin="20,0,26,0">
       <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="1.08*"/></Grid.ColumnDefinitions>
       <TextBlock Style="{StaticResource Col}" HorizontalAlignment="Left" Text="Application"/>
-      <TextBlock Grid.Column="1" Style="{StaticResource Col}"><Run Foreground="#008879">↓</Run>  Download</TextBlock>
-      <TextBlock Grid.Column="2" Style="{StaticResource Col}"><Run Foreground="#5665DA">↑</Run>  Upload</TextBlock>
+      <TextBlock Grid.Column="1" Style="{StaticResource Col}"><Run Foreground="{DynamicResource AccentText}">↓</Run>  Download</TextBlock>
+      <TextBlock Grid.Column="2" Style="{StaticResource Col}"><Run Foreground="{DynamicResource Upload}">↑</Run>  Upload</TextBlock>
       <TextBlock Grid.Column="3" Style="{StaticResource Col}" Text="Total  ↓"/>
      </Grid>
     </Border>
     <ScrollViewer Grid.Row="1" Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
      <StackPanel Name="Rows"/>
     </ScrollViewer>
-    <TextBlock Grid.Row="1" Name="Empty" Text="Press Start to begin" Foreground="#7789A0" HorizontalAlignment="Center"/>
-    <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="#DCE7EE" CornerRadius="0,0,13,13" Background="#F0F9F8">
+    <TextBlock Grid.Row="1" Name="Empty" Text="Press Start to begin" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center"/>
+    <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Edge}" CornerRadius="0,0,13,13" Background="{DynamicResource Tint}">
      <Grid Margin="20,0,26,0">
       <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="1.08*"/></Grid.ColumnDefinitions>
       <TextBlock Text="Total" FontWeight="SemiBold" FontSize="15"/>
-      <TextBlock Grid.Column="1" Name="Down" FontWeight="SemiBold" HorizontalAlignment="Right" Foreground="#00786E"/>
-      <TextBlock Grid.Column="2" Name="Up" FontWeight="SemiBold" HorizontalAlignment="Right" Foreground="#4857C2"/>
+      <TextBlock Grid.Column="1" Name="Down" FontWeight="SemiBold" HorizontalAlignment="Right" Foreground="{DynamicResource AccentText}"/>
+      <TextBlock Grid.Column="2" Name="Up" FontWeight="SemiBold" HorizontalAlignment="Right" Foreground="{DynamicResource Upload}"/>
       <TextBlock Grid.Column="3" Name="Sum" FontWeight="Bold" HorizontalAlignment="Right"/>
      </Grid>
     </Border>

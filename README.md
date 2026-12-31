@@ -6,6 +6,8 @@ NetMeter shows internet traffic by Windows application. Press **Start** to begin
 
 ## Run
 
+The default **System** theme follows the Windows app mode and accent color, adjusted for contrast. Use the palette beside the title to choose a light or dark theme in teal, blue or violet. Select **System** to follow Windows again. Changing the theme keeps current totals intact. The selection is saved per Windows user under `HKCU\Software\NetMeter`.
+
 Minimize to keep NetMeter in the notification area. Right-click the tray icon and choose **Start** or **Stop** without opening the window. Double-click the icon to restore the window. The main window’s **X** offers **Minimize to tray**, **Exit** and **Cancel**. Choose **Exit** here or from the tray to quit.
 
 The small info button beside **NetMeter** opens **About**, with a link to the [developer](https://github.com/ar3003).

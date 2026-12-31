@@ -24,6 +24,19 @@ class TestUi {
       field.Text="1";click();
       await System.Threading.Tasks.Task.Delay(1700);
       log.WriteLine("started "+((TextBlock)win.FindName("State")).Text);
+      var palette=(ComboBox)win.FindName("Theme");
+      int original=palette.SelectedIndex;
+      Action checkColors=()=>{
+       string before=((TextBlock)win.FindName("Sum")).Text;
+       try{
+        for(int i=0;i<palette.Items.Count;i++){
+         palette.SelectedIndex=i;
+         if(((TextBlock)win.FindName("Sum")).Text!=before)throw new Exception("Theme changed totals.");
+        }
+       }finally{palette.SelectedIndex=original;}
+       log.WriteLine("Theme check OK: "+palette.Items.Count+" presets, "+before);
+      };
+      checkColors();
       var promptTimer=new System.Windows.Threading.DispatcherTimer();
       promptTimer.Interval=TimeSpan.FromMilliseconds(350);
       promptTimer.Tick+=delegate{
@@ -57,6 +70,7 @@ class TestUi {
       using(var stream=File.Create(dir+"preview.png"))enc.Save(stream);
       click();await System.Threading.Tasks.Task.Delay(2100);
       log.WriteLine("stop "+((TextBlock)win.FindName("State")).Text+" "+((TextBlock)win.FindName("Sum")).Text);
+      checkColors();
       win.Hide();
       if(!view.trayStart.Enabled || view.trayStop.Enabled)throw new Exception("Invalid stopped menu state.");
       field.Text="5";view.trayStart.PerformClick();await System.Threading.Tasks.Task.Delay(900);
