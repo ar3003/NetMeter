@@ -14,7 +14,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using Forms=System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.0.4.0")]
+[assembly: AssemblyVersion("1.0.5.0")]
 namespace NetMeter {
 public partial class PanelWindow {
     public Window Window;

@@ -18,7 +18,7 @@
   </Style>
   <Style TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/></Style>
   <Style x:Key="Col" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="White"/>
    <Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="FontSize" Value="13"/>
   </Style>
  </Window.Resources>
@@ -28,7 +28,7 @@
    <Border DockPanel.Dock="Left" Width="38" Height="38" CornerRadius="11" Background="{DynamicResource Accent}">
     <Path Data="M 0,13 L 5,13 10,3 15,20 20,9 25,9" Stroke="White" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
    </Border>
-   <TextBlock DockPanel.Dock="Left" Margin="11,0,0,1" Text="NetMeter" FontWeight="Bold" FontSize="22"/>
+   <TextBlock DockPanel.Dock="Left" Margin="11,0,0,1" Text="NetMeter" FontWeight="Bold" FontSize="22" Foreground="{DynamicResource AccentText}"/>
    <Button DockPanel.Dock="Left" Name="About" Width="24" Height="24" Margin="6,2,0,0" ToolTip="About NetMeter" AutomationProperties.Name="About">
     <Grid Width="16" Height="16">
      <Ellipse Stroke="{DynamicResource AccentText}" StrokeThickness="1.25"/>
@@ -108,8 +108,8 @@
      <Grid Margin="20,0,26,0">
       <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="1.08*"/></Grid.ColumnDefinitions>
       <TextBlock Style="{StaticResource Col}" HorizontalAlignment="Left" Text="Application"/>
-      <TextBlock Grid.Column="1" Style="{StaticResource Col}"><Run Foreground="{DynamicResource AccentText}">↓</Run>  Download</TextBlock>
-      <TextBlock Grid.Column="2" Style="{StaticResource Col}"><Run Foreground="{DynamicResource Upload}">↑</Run>  Upload</TextBlock>
+      <TextBlock Grid.Column="1" Style="{StaticResource Col}" Text="↓  Download"/>
+      <TextBlock Grid.Column="2" Style="{StaticResource Col}" Text="↑  Upload"/>
       <TextBlock Grid.Column="3" Style="{StaticResource Col}" Text="Total  ↓"/>
      </Grid>
     </Border>
