@@ -12,7 +12,9 @@ using System.Windows.Interop;
 using System.Reflection;
 using System.Globalization;
 using System.Threading.Tasks;
+using Forms=System.Windows.Forms;
 
+[assembly: AssemblyVersion("1.0.1.0")]
 namespace NetMeter {
 public class PanelWindow {
     public Window Window;
@@ -23,6 +25,10 @@ public class PanelWindow {
     readonly Dictionary<string,ImageSource> icons=new Dictionary<string,ImageSource>();
 
     Traffic current;
+    readonly Forms.NotifyIcon tray=new Forms.NotifyIcon();
+    readonly Forms.ContextMenuStrip menu=new Forms.ContextMenuStrip();
+    Window about;
+    WindowState lastState=WindowState.Normal;
     bool busy;
     int seconds=5;
     static readonly Brush teal=ColorOf("#087F79"),red=ColorOf("#BE394D"),line=ColorOf("#EAF0F5"),hover=ColorOf("#F5FAFE");
@@ -32,6 +38,7 @@ public class PanelWindow {
         using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml"))Window=(Window)XamlReader.Load(s);
         list=Find<StackPanel>("Rows");input=Find<TextBox>("Seconds");toggle=Find<Button>("Toggle");
         toggle.Click+=delegate{Switch();};
+        Find<Button>("About").Click+=delegate{ShowAbout();};
         Find<Button>("Less").Click+=delegate{Interval(seconds-1);};
         Find<Button>("More").Click+=delegate{Interval(seconds+1);};
         input.PreviewTextInput+=(s,e)=>{e.Handled=e.Text.Any(c=>c<'0'||c>'9');};
@@ -41,6 +48,63 @@ public class PanelWindow {
         Window.Closing+=(s,e)=>{if(busy){e.Cancel=true;return;}timer.Stop();if(current!=null)current.Dispose();};
         Interval(5);
         Draw(new Row[0]);
+        SetupTray();
+    }
+    void SetupTray(){
+        tray.Icon=System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
+        tray.Text="NetMeter";
+        menu.Items.Add("Show NetMeter",null,delegate{Restore();});
+        menu.Items.Add("Hide to tray",null,delegate{Window.Hide();});
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        menu.Items.Add("About",null,delegate{Window.Dispatcher.BeginInvoke(new Action(ShowAbout));});
+        menu.Items.Add("Exit",null,delegate{
+            if(about!=null)about.Close();
+            Window.Close();
+        });
+        menu.Opening+=delegate{
+            menu.Items[1].Visible=Window.IsVisible && about==null;
+            menu.Items[4].Enabled=!busy;
+        };
+        tray.ContextMenuStrip=menu;
+        tray.DoubleClick+=delegate{Restore();};
+        tray.Visible=true;
+        Window.StateChanged+=delegate{
+            if(Window.WindowState==WindowState.Minimized)Window.Hide();
+            else lastState=Window.WindowState;
+        };
+        Window.Closed+=delegate{
+            tray.Visible=false;
+            var icon=tray.Icon;
+            tray.Dispose();menu.Dispose();
+            if(icon!=null)icon.Dispose();
+        };
+    }
+    void Restore(){
+        if(about!=null)about.Close();
+        Window.Show();
+        Window.WindowState=lastState;
+        Window.Activate();
+    }
+    static void OpenPage(Window owner,string url){
+        try {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url){UseShellExecute=true});
+        } catch(Exception){
+            MessageBox.Show(owner,"Could not open the browser.\n"+url,"NetMeter",MessageBoxButton.OK,MessageBoxImage.Information);
+        }
+    }
+    void ShowAbout(){
+        if(about!=null){about.Activate();return;}
+        Window dialog;
+        using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("About.xaml"))
+            dialog=(Window)XamlReader.Load(stream);
+        if(Window.IsVisible)dialog.Owner=Window;
+        else dialog.WindowStartupLocation=WindowStartupLocation.CenterScreen;
+        dialog.Resources.MergedDictionaries.Add(Window.Resources);
+        ((Button)dialog.FindName("Profile")).Click+=delegate{OpenPage(dialog,"https://github.com/ar3003");};
+        ((Button)dialog.FindName("Repo")).Click+=delegate{OpenPage(dialog,"https://github.com/ar3003/NetMeter");};
+        about=dialog;
+        try { dialog.ShowDialog(); }
+        finally { about=null; }
     }
     void Apply(){int val;Interval(int.TryParse(input.Text,out val)?val:seconds);}
     void Interval(int value){
@@ -50,6 +114,7 @@ public class PanelWindow {
         Find<Button>("Less").IsEnabled=seconds>1;Find<Button>("More").IsEnabled=seconds<300;
     }
     void Style(bool on){
+        tray.Text=on?"NetMeter — Monitoring":"NetMeter — Stopped";
         Find<TextBlock>("State").Text=on?"Stop":"Start";
         toggle.Background=on?red:teal;
         Find<System.Windows.Shapes.Path>("Symbol").Data=Geometry.Parse(on?"M0,0 H11 V11 H0Z":"M0,0 L11,6 0,12Z");

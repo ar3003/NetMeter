@@ -24,12 +24,18 @@ class TestUi {
       field.Text="1";click();
       await System.Threading.Tasks.Task.Delay(1700);
       log.WriteLine("started "+((TextBlock)win.FindName("State")).Text);
+      win.WindowState=WindowState.Minimized;
+      if(win.IsVisible)throw new Exception("Minimize did not hide the window.");
       using(var client=new System.Net.WebClient()){
        System.Net.ServicePointManager.SecurityProtocol=System.Net.SecurityProtocolType.Tls12;
        client.Proxy=null;
        log.WriteLine((await client.DownloadDataTaskAsync("https://www.microsoft.com/favicon.ico")).Length);
       }
       await System.Threading.Tasks.Task.Delay(3100);
+      if(((TextBlock)win.FindName("Down")).Text=="0 B")throw new Exception("No traffic recorded while hidden.");
+      log.WriteLine("monitoring while minimized OK");
+      win.Show();
+      win.WindowState=WindowState.Normal;
       log.WriteLine("totals "+((TextBlock)win.FindName("Down")).Text+" / "+((TextBlock)win.FindName("Up")).Text);
       var source=(FrameworkElement)win.Content;
       win.UpdateLayout();

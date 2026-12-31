@@ -6,6 +6,10 @@ NetMeter shows internet traffic by Windows application. Press **Start** to begin
 
 ## Run
 
+Minimize to keep NetMeter in the notification area. Double-click its icon to restore the window, or right-click for Show, Hide, About and Exit. Monitoring continues while hidden. Closing the main window exits the app.
+
+The small info button beside **Total** opens **About**, with links to the [developer](https://github.com/ar3003) and this project.
+
 Use Windows 10 or 11 with .NET Framework 4.8. Run the standalone EXE and approve the administrator prompt to start a Windows network trace. No Python, Npcap or installer is needed.
 
 ## What the numbers mean
