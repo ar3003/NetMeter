@@ -45,9 +45,16 @@ class TestUi {
       using(var stream=File.Create(dir+"preview.png"))enc.Save(stream);
       click();await System.Threading.Tasks.Task.Delay(2100);
       log.WriteLine("stop "+((TextBlock)win.FindName("State")).Text+" "+((TextBlock)win.FindName("Sum")).Text);
-      field.Text="5";click();await System.Threading.Tasks.Task.Delay(600);
+      win.Hide();
+      if(!view.trayStart.Enabled || view.trayStop.Enabled)throw new Exception("Invalid stopped menu state.");
+      field.Text="5";view.trayStart.PerformClick();await System.Threading.Tasks.Task.Delay(900);
+      if(win.IsVisible || view.trayStart.Enabled || !view.trayStop.Enabled || ((TextBlock)win.FindName("Sum")).Text!="0 B")
+          throw new Exception("Hidden Start failed.");
       log.WriteLine("restart "+((TextBlock)win.FindName("State")).Text+" "+((TextBlock)win.FindName("Sum")).Text);
-      click();await System.Threading.Tasks.Task.Delay(2200);
+      view.trayStop.PerformClick();await System.Threading.Tasks.Task.Delay(2500);
+      if(win.IsVisible || !view.trayStart.Enabled || view.trayStop.Enabled || ((TextBlock)win.FindName("State")).Text!="Start")
+          throw new Exception("Hidden Stop failed.");
+      log.WriteLine("Tray Start and Stop OK, window stayed hidden");
      }catch(Exception ex){log.WriteLine(ex);}
      win.Close();
     };

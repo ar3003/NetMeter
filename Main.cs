@@ -14,7 +14,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using Forms=System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.0.2.0")]
 namespace NetMeter {
 public class PanelWindow {
     public Window Window;
@@ -27,6 +27,8 @@ public class PanelWindow {
     Traffic current;
     readonly Forms.NotifyIcon tray=new Forms.NotifyIcon();
     readonly Forms.ContextMenuStrip menu=new Forms.ContextMenuStrip();
+    internal readonly Forms.ToolStripMenuItem trayStart=new Forms.ToolStripMenuItem("Start");
+    internal readonly Forms.ToolStripMenuItem trayStop=new Forms.ToolStripMenuItem("Stop");
     Window about;
     WindowState lastState=WindowState.Normal;
     bool busy;
@@ -52,18 +54,24 @@ public class PanelWindow {
     }
     void SetupTray(){
         tray.Icon=System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
-        tray.Text="NetMeter";
+        tray.Text="NetMeter — Stopped";
         menu.Items.Add("Show NetMeter",null,delegate{Restore();});
-        menu.Items.Add("Hide to tray",null,delegate{Window.Hide();});
+        var hide=menu.Items.Add("Hide to tray",null,delegate{Window.Hide();});
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        trayStart.Click+=delegate{if(current==null)Switch();};
+        trayStop.Click+=delegate{if(current!=null)Switch();};
+        menu.Items.Add(trayStart);
+        menu.Items.Add(trayStop);
+        UpdateControls();
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("About",null,delegate{Window.Dispatcher.BeginInvoke(new Action(ShowAbout));});
-        menu.Items.Add("Exit",null,delegate{
+        var exit=menu.Items.Add("Exit",null,delegate{
             if(about!=null)about.Close();
             Window.Close();
         });
         menu.Opening+=delegate{
-            menu.Items[1].Visible=Window.IsVisible && about==null;
-            menu.Items[4].Enabled=!busy;
+            hide.Visible=Window.IsVisible && about==null;
+            exit.Enabled=!busy;
         };
         tray.ContextMenuStrip=menu;
         tray.DoubleClick+=delegate{Restore();};
@@ -119,9 +127,14 @@ public class PanelWindow {
         toggle.Background=on?red:teal;
         Find<System.Windows.Shapes.Path>("Symbol").Data=Geometry.Parse(on?"M0,0 H11 V11 H0Z":"M0,0 L11,6 0,12Z");
     }
+    void UpdateControls(){
+        toggle.IsEnabled=!busy;
+        trayStart.Enabled=!busy && current==null;
+        trayStop.Enabled=!busy && current!=null;
+    }
     async void Switch(){
         if(busy)return;
-        busy=true;toggle.IsEnabled=false;
+        busy=true;UpdateControls();
         try{
             if(current==null){
                 Apply();
@@ -140,7 +153,7 @@ public class PanelWindow {
                 if(session.Lost>0)MessageBox.Show(Window,"Windows reported lost network events. Totals may be incomplete.","NetMeter");
             }
         }catch(Exception ex){MessageBox.Show(Window,ex.Message,"NetMeter",MessageBoxButton.OK,MessageBoxImage.Warning);}
-        finally{busy=false;toggle.IsEnabled=true;}
+        finally{busy=false;UpdateControls();}
     }
     static string Amount(long n){
         if(n<1000)return n+" B";

@@ -29,6 +29,13 @@
     <Path Data="M 0,13 L 5,13 10,3 15,20 20,9 25,9" Stroke="White" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
    </Border>
    <TextBlock DockPanel.Dock="Left" Margin="11,0,0,1" Text="NetMeter" FontWeight="Bold" FontSize="22"/>
+   <Button DockPanel.Dock="Left" Name="About" Width="24" Height="24" Margin="6,2,0,0" ToolTip="About NetMeter" AutomationProperties.Name="About">
+    <Grid Width="16" Height="16">
+     <Ellipse Stroke="#53817F" StrokeThickness="1.25"/>
+     <Path Stroke="#376E6B" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M8,7.5 L8,11.5"/>
+     <Ellipse Width="2" Height="2" Margin="0,4,0,0" VerticalAlignment="Top" Fill="#376E6B"/>
+    </Grid>
+   </Button>
    <Button DockPanel.Dock="Right" Name="Toggle" Width="110" Height="38" Background="#087F79" Foreground="White" FontWeight="SemiBold">
     <StackPanel Orientation="Horizontal"><Path Name="Symbol" Fill="White" VerticalAlignment="Center" Data="M0,0 L11,6 0,12Z"/><TextBlock Name="State" Margin="10,0,0,1" Text="Start"/></StackPanel>
    </Button>
@@ -61,16 +68,7 @@
     <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="#DCE7EE" CornerRadius="0,0,13,13" Background="#F0F9F8">
      <Grid Margin="20,0,26,0">
       <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="1.08*"/></Grid.ColumnDefinitions>
-      <StackPanel Orientation="Horizontal">
-       <TextBlock Text="Total" FontWeight="SemiBold" FontSize="15"/>
-       <Button Name="About" Width="24" Height="24" Margin="5,0,0,0" ToolTip="About NetMeter" AutomationProperties.Name="About">
-        <Grid Width="16" Height="16">
-         <Ellipse Stroke="#53817F" StrokeThickness="1.25"/>
-         <Path Stroke="#376E6B" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M8,7.5 L8,11.5"/>
-         <Ellipse Width="2" Height="2" Margin="0,4,0,0" VerticalAlignment="Top" Fill="#376E6B"/>
-        </Grid>
-       </Button>
-      </StackPanel>
+      <TextBlock Text="Total" FontWeight="SemiBold" FontSize="15"/>
       <TextBlock Grid.Column="1" Name="Down" FontWeight="SemiBold" HorizontalAlignment="Right" Foreground="#00786E"/>
       <TextBlock Grid.Column="2" Name="Up" FontWeight="SemiBold" HorizontalAlignment="Right" Foreground="#4857C2"/>
       <TextBlock Grid.Column="3" Name="Sum" FontWeight="Bold" HorizontalAlignment="Right"/>
