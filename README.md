@@ -1,5 +1,7 @@
 # NetMeter — Internet usage monitor by app for Windows 10 and 11
 
+[![Total downloads](https://img.shields.io/github/downloads/ar3003/NetMeter/total?label=Downloads&color=087F79)](https://github.com/ar3003/NetMeter/releases)
+
 Which apps are using your internet data? NetMeter is a portable Windows network monitor that shows **download, upload and total data usage per application**. The biggest data users appear first. It works without an installer or a separate capture driver.
 
 **[Download NetMeter.exe](https://github.com/ar3003/NetMeter/releases/latest/download/NetMeter.exe)** · [English guide](https://ar3003.github.io/NetMeter/) · [راهنمای فارسی و دانلود](https://ar3003.github.io/NetMeter/fa/)

@@ -27,3 +27,4 @@ html[dir=rtl] body {font-family:"Segoe UI",Tahoma,sans-serif;line-height:2}
 html[dir=rtl] h1 {line-height:1.5;letter-spacing:normal}
 @media(max-width:850px){section{grid-template-columns:1fr;gap:32px;padding:36px 0 10px}header,nav{gap:15px}h2{font-size:21px}}
 @media(max-width:420px){body{font-size:16px}header b{font-size:19px}h1{font-size:31px}.actions{gap:12px}.cta{padding:11px 13px}}
+.actions + a {display:inline-flex;margin-top:16px;vertical-align:middle}
