@@ -1,0 +1,25 @@
+# NetMeter
+
+[Download NetMeter.exe](https://github.com/ar3003/NetMeter/releases/latest/download/NetMeter.exe)
+
+NetMeter shows internet traffic by Windows application. Press **Start** to begin a fresh session. **Stop** freezes the totals until you start again. The refresh interval defaults to 5 seconds and can be set from 1 to 300 seconds.
+
+## Run
+
+Use Windows 10 or 11 with .NET Framework 4.8. Run the standalone EXE and approve the administrator prompt to start a Windows network trace. No Python, Npcap or installer is needed.
+
+## What the numbers mean
+
+- The table groups public TCP and UDP traffic by executable name. Multiple browser tabs and extensions can share one process.
+- The display uses decimal units. Windows event sizes can differ from ISP billing or packet counters. VPNs and proxies can affect attribution.
+- Session totals stay in memory. Closing the app stops the trace. The app does not save traffic logs.
+
+## Build
+
+Open **NetMeter.csproj** in Visual Studio with the .NET desktop workload and .NET Framework 4.8 targeting pack. Build Release to create **bin/Release/NetMeter.exe**.
+
+Alternatively, on 64-bit Windows with the targeting pack, run `./Build.ps1` in PowerShell from this directory to build **NetMeter.exe** here.
+
+## Optional smoke test
+
+Run `./Build.ps1 -Test`, then run **TestUi.exe** as administrator. The test requests a Microsoft favicon to generate a small transfer. It writes **ui-test.txt** and **preview.png** locally. Check that the default is 5, both directions have traffic and a second Start shows 0 B. The preview may contain local process names.
