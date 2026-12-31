@@ -10,6 +10,9 @@ using System.IO;
 namespace NetMeter {
 public sealed class Row {
     public string Name, File;
+    public string Reason;
+    public bool Tcp, Udp;
+    public string Protocol { get {return Tcp && Udp ? "TCP + UDP" : Tcp ? "TCP" : Udp ? "UDP" : ""; } }
     public long Down, Up;
     public long Total { get { return Down + Up; } }
     public Row Copy(){return (Row)MemberwiseClone();}
@@ -113,17 +116,24 @@ public sealed class Traffic : IDisposable {
         Cached hit;
         long now=Stopwatch.GetTimestamp();
         if(processes.TryGetValue(pid,out hit) && now<hit.Until)return hit.Value;
-        string label=pid==4?"System":"Unknown", path=null;
+        string label=pid==4?"System":null, path=null;
+        string reason=pid<=0?"No process ID":"Name unavailable";
         if(pid>4)try{
             using(var process=Process.GetProcessById(pid)){
-                label=process.ProcessName+".exe";
+                var processName=process.ProcessName;
+                if(!String.IsNullOrWhiteSpace(processName))label=processName+".exe";
                 path=process.MainModule.FileName;
                 if(!String.IsNullOrEmpty(path))label=Path.GetFileName(path);
             }
-        } catch(Exception){}
+        } catch(ArgumentException){reason="Process ended";}
+          catch(InvalidOperationException){reason="Process unavailable";}
+          catch(Win32Exception ex){if(ex.NativeErrorCode==5)reason="Access denied";}
+          catch(NotSupportedException){}
+        if(label==null)label=pid>0?"Unknown · PID "+pid:"Unknown";
+        else reason=null;
         Row row;
         lock(rows){
-            if(!rows.TryGetValue(label,out row))rows.Add(label,row=new Row{Name=label,File=path});
+            if(!rows.TryGetValue(label,out row))rows.Add(label,row=new Row{Name=label,File=path,Reason=reason});
         }
         if(processes.Count>4096)processes.Clear();
         processes[pid]=new Cached{Value=row,Until=now+Stopwatch.Frequency*5};
@@ -141,7 +151,10 @@ public sealed class Traffic : IDisposable {
             long bytes=(uint)Marshal.ReadInt32(data,4);
             if(bytes==0)return;
             var r=Resolve(Marshal.ReadInt32(data));
-            lock(rows){ if(recv)r.Down+=bytes;else r.Up+=bytes; }
+            lock(rows){
+                if(op>=42)r.Udp=true;else r.Tcp=true;
+                if(recv)r.Down+=bytes;else r.Up+=bytes;
+            }
         }catch(Exception x){Error=x.Message;}
     }
     public Row[] Snapshot(){lock(rows)return rows.Values.Select(r=>r.Copy()).OrderByDescending(r=>r.Total).ThenBy(r=>r.Name).ToArray();}

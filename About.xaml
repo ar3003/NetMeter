@@ -12,7 +12,7 @@
     <TextBlock Text="Internet usage by application" Foreground="#526581" FontSize="13"/>
    </StackPanel>
    <Border DockPanel.Dock="Right" Background="#E4F5F1" CornerRadius="6" VerticalAlignment="Top" Margin="0,4,0,0" Padding="8,3">
-    <TextBlock Text="v1.0.2" FontWeight="SemiBold" FontSize="12" Foreground="#05665F"/>
+    <TextBlock Text="v1.0.3" FontWeight="SemiBold" FontSize="12" Foreground="#05665F"/>
    </Border>
   </DockPanel>
   <Border Height="1" Margin="0,18,0,15" Background="#E5EBF1"/>
@@ -23,9 +23,6 @@
     <Path Margin="12,2,0,0" VerticalAlignment="Center" Data="M0,10 L10,0 M2,0 L10,0 10,8" Stroke="White" StrokeThickness="1.6" StrokeLineJoin="Round"/>
    </StackPanel>
   </Button>
-  <DockPanel Margin="0,16,0,0" LastChildFill="False">
-   <Button Name="Repo" Height="36" Foreground="#066F69" ToolTip="https://github.com/ar3003/NetMeter" FontWeight="SemiBold" Content="Project on GitHub  ↗"/>
-   <Button DockPanel.Dock="Right" Name="Dismiss" Background="#EFF3F8" IsCancel="True" Width="83" FontWeight="SemiBold" Content="Close"/>
-  </DockPanel>
+  <Button HorizontalAlignment="Right" Margin="0,16,0,0" Height="36" Name="Dismiss" Background="#EFF3F8" IsCancel="True" Width="83" FontWeight="SemiBold" Content="Close"/>
  </StackPanel>
 </Window>

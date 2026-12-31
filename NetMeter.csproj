@@ -30,6 +30,7 @@
     <Compile Include="Traffic.cs" />
     <EmbeddedResource Include="Main.xaml"><LogicalName>Main.xaml</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="About.xaml"><LogicalName>About.xaml</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="Close.xaml"><LogicalName>Close.xaml</LogicalName></EmbeddedResource>
     <None Include="NetMeter.ico" />
     <None Include="app.manifest" />
     <None Include="Build.ps1" />

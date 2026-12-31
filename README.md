@@ -6,13 +6,15 @@ NetMeter shows internet traffic by Windows application. Press **Start** to begin
 
 ## Run
 
-Minimize to keep NetMeter in the notification area. Right-click the tray icon and choose **Start** or **Stop** without opening the window. Double-click the icon to restore the window. Closing the main window exits the app.
+Minimize to keep NetMeter in the notification area. Right-click the tray icon and choose **Start** or **Stop** without opening the window. Double-click the icon to restore the window. The main window’s **X** offers **Minimize to tray**, **Exit** and **Cancel**. Choose **Exit** here or from the tray to quit.
 
-The small info button beside **NetMeter** opens **About**, with links to the [developer](https://github.com/ar3003) and this project.
+The small info button beside **NetMeter** opens **About**, with a link to the [developer](https://github.com/ar3003).
 
 Use Windows 10 or 11 with .NET Framework 4.8. Run the standalone EXE and approve the administrator prompt to start a Windows network trace. No Python, Npcap or installer is needed.
 
 ## What the numbers mean
+
+**Unknown** means Windows reported traffic that NetMeter could not match to an application name. These rows show the process ID when available, the lookup status and the observed protocols. A process may have already exited when the event arrived. Windows can reuse process IDs.
 
 - The table groups public TCP and UDP traffic by executable name. Multiple browser tabs and extensions can share one process.
 - The display uses decimal units. Windows event sizes can differ from ISP billing or packet counters. VPNs and proxies can affect attribution.

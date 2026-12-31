@@ -24,7 +24,19 @@ class TestUi {
       field.Text="1";click();
       await System.Threading.Tasks.Task.Delay(1700);
       log.WriteLine("started "+((TextBlock)win.FindName("State")).Text);
-      win.WindowState=WindowState.Minimized;
+      var promptTimer=new System.Windows.Threading.DispatcherTimer();
+      promptTimer.Interval=TimeSpan.FromMilliseconds(350);
+      promptTimer.Tick+=delegate{
+       promptTimer.Stop();
+       if(win.OwnedWindows.Count==1){
+        var dialog=win.OwnedWindows[0];
+        var minimize=dialog.FindName("Minimize") as Button;
+        if(minimize!=null)minimize.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        else dialog.Close();
+       }
+      };
+      promptTimer.Start();win.Close();
+      await System.Threading.Tasks.Task.Delay(850);
       if(win.IsVisible)throw new Exception("Minimize did not hide the window.");
       using(var client=new System.Net.WebClient()){
        System.Net.ServicePointManager.SecurityProtocol=System.Net.SecurityProtocolType.Tls12;
@@ -56,7 +68,7 @@ class TestUi {
           throw new Exception("Hidden Stop failed.");
       log.WriteLine("Tray Start and Stop OK, window stayed hidden");
      }catch(Exception ex){log.WriteLine(ex);}
-     win.Close();
+     view.ExitApp();
     };
     app.Run(win);
     log.WriteLine("closed");

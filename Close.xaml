@@ -1,0 +1,14 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ Title="NetMeter" Width="404" SizeToContent="Height" ResizeMode="NoResize"
+ WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="White"
+ FontFamily="Segoe UI" FontSize="14" Foreground="#14283F" UseLayoutRounding="True">
+ <StackPanel Margin="23,21">
+  <TextBlock Text="Minimize or exit?" FontSize="21" FontWeight="SemiBold"/>
+  <TextBlock Name="Message" Margin="0,9,0,22" Foreground="#526581" TextWrapping="Wrap" LineHeight="21"/>
+  <DockPanel LastChildFill="False" Height="38">
+   <Button Content="Cancel" IsCancel="True" Width="64"/>
+   <Button Name="Exit" Content="Exit" DockPanel.Dock="Right" Width="76" Background="#FBEAEC" Foreground="#AA273D" FontWeight="SemiBold"/>
+   <Button Name="Minimize" Content="Minimize to tray" DockPanel.Dock="Right" Margin="0,0,9,0" Width="146" IsDefault="True" Foreground="White" Background="#087F79" FontWeight="SemiBold"/>
+  </DockPanel>
+ </StackPanel>
+</Window>

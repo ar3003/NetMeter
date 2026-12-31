@@ -14,7 +14,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using Forms=System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.0.2.0")]
+[assembly: AssemblyVersion("1.0.3.0")]
 namespace NetMeter {
 public class PanelWindow {
     public Window Window;
@@ -30,6 +30,8 @@ public class PanelWindow {
     internal readonly Forms.ToolStripMenuItem trayStart=new Forms.ToolStripMenuItem("Start");
     internal readonly Forms.ToolStripMenuItem trayStop=new Forms.ToolStripMenuItem("Stop");
     Window about;
+    Window closePrompt;
+    bool exiting, promptPending;
     WindowState lastState=WindowState.Normal;
     bool busy;
     int seconds=5;
@@ -47,7 +49,18 @@ public class PanelWindow {
         input.LostKeyboardFocus+=delegate{Apply();};
         input.KeyDown+=(s,e)=>{if(e.Key==Key.Return){Apply();toggle.Focus();e.Handled=true;}};
         timer.Tick+=delegate{if(current!=null && !busy){if(current.Error!=null)Switch();else Draw(current.Snapshot());}};
-        Window.Closing+=(s,e)=>{if(busy){e.Cancel=true;return;}timer.Stop();if(current!=null)current.Dispose();};
+        Window.Closing+=(s,e)=>{
+            if(!exiting){
+                e.Cancel=true;
+                if(!busy && !promptPending && closePrompt==null){
+                    promptPending=true;
+                    Window.Dispatcher.BeginInvoke(new Action(AskToClose));
+                }
+                return;
+            }
+            timer.Stop();
+            if(current!=null)current.Dispose();
+        };
         Interval(5);
         Draw(new Row[0]);
         SetupTray();
@@ -64,13 +77,11 @@ public class PanelWindow {
         menu.Items.Add(trayStop);
         UpdateControls();
         menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add("About",null,delegate{Window.Dispatcher.BeginInvoke(new Action(ShowAbout));});
-        var exit=menu.Items.Add("Exit",null,delegate{
-            if(about!=null)about.Close();
-            Window.Close();
-        });
+        var info=menu.Items.Add("About",null,delegate{Window.Dispatcher.BeginInvoke(new Action(ShowAbout));});
+        var exit=menu.Items.Add("Exit",null,delegate{ExitApp();});
         menu.Opening+=delegate{
-            hide.Visible=Window.IsVisible && about==null;
+            hide.Visible=Window.IsVisible && about==null && closePrompt==null;
+            info.Enabled=closePrompt==null;
             exit.Enabled=!busy;
         };
         tray.ContextMenuStrip=menu;
@@ -87,7 +98,36 @@ public class PanelWindow {
             if(icon!=null)icon.Dispose();
         };
     }
+    internal void ExitApp(){
+        if(busy || exiting)return;
+        exiting=true;
+        if(closePrompt!=null)closePrompt.Close();
+        if(about!=null)about.Close();
+        Window.Close();
+    }
+    void AskToClose(){
+        promptPending=false;
+        if(exiting || busy || !Window.IsVisible)return;
+        Window dialog;
+        using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Close.xaml"))
+            dialog=(Window)XamlReader.Load(stream);
+        dialog.Owner=Window;
+        dialog.Resources.MergedDictionaries.Add(Window.Resources);
+        ((TextBlock)dialog.FindName("Message")).Text=current!=null
+            ?"Minimize to keep monitoring in the tray. Exit stops monitoring and clears this session."
+            :"Minimize to keep NetMeter in the tray. Exit closes the app and clears this session.";
+        bool quit=false,hide=false;
+        ((Button)dialog.FindName("Minimize")).Click+=delegate{hide=true;dialog.Close();};
+        ((Button)dialog.FindName("Exit")).Click+=delegate{quit=true;dialog.Close();};
+        closePrompt=dialog;
+        UpdateControls();
+        try{dialog.ShowDialog();}
+        finally{closePrompt=null;if(!exiting)UpdateControls();}
+        if(quit)ExitApp();
+        else if(hide && !exiting)Window.Hide();
+    }
     void Restore(){
+        if(closePrompt!=null){closePrompt.Activate();return;}
         if(about!=null)about.Close();
         Window.Show();
         Window.WindowState=lastState;
@@ -101,6 +141,7 @@ public class PanelWindow {
         }
     }
     void ShowAbout(){
+        if(exiting || closePrompt!=null)return;
         if(about!=null){about.Activate();return;}
         Window dialog;
         using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("About.xaml"))
@@ -109,7 +150,6 @@ public class PanelWindow {
         else dialog.WindowStartupLocation=WindowStartupLocation.CenterScreen;
         dialog.Resources.MergedDictionaries.Add(Window.Resources);
         ((Button)dialog.FindName("Profile")).Click+=delegate{OpenPage(dialog,"https://github.com/ar3003");};
-        ((Button)dialog.FindName("Repo")).Click+=delegate{OpenPage(dialog,"https://github.com/ar3003/NetMeter");};
         about=dialog;
         try { dialog.ShowDialog(); }
         finally { about=null; }
@@ -129,8 +169,8 @@ public class PanelWindow {
     }
     void UpdateControls(){
         toggle.IsEnabled=!busy;
-        trayStart.Enabled=!busy && current==null;
-        trayStop.Enabled=!busy && current!=null;
+        trayStart.Enabled=!busy && closePrompt==null && current==null;
+        trayStop.Enabled=!busy && closePrompt==null && current!=null;
     }
     async void Switch(){
         if(busy)return;
@@ -179,7 +219,7 @@ public class PanelWindow {
             icons.Add(r.Name,image);
         }
         if(image!=null)return new Image{Source=image,Width=22,Height=22,Stretch=Stretch.Uniform,Margin=new Thickness(0,0,12,0)};
-        var letter=Label(r.Name.Substring(0,1).ToUpperInvariant(),teal,true);letter.HorizontalAlignment=HorizontalAlignment.Center;
+        var letter=Label(r.Reason==null?r.Name.Substring(0,1).ToUpperInvariant():"?",teal,true);letter.HorizontalAlignment=HorizontalAlignment.Center;
         return new Border{Background=ColorOf("#DCF2F0"),CornerRadius=new CornerRadius(6),Width=23,Height=23,Child=letter,Margin=new Thickness(0,0,11,0)};
     }
     UIElement Entry(Row r,long total){
@@ -188,7 +228,15 @@ public class PanelWindow {
         var app=new DockPanel{Margin=new Thickness(0,0,8,0)};
         app.Children.Add(Icon(r));
         var title=Label(r.Name,ColorOf("#1A3048"),true);
-        title.ToolTip=r.Name;app.Children.Add(title);grid.Children.Add(app);
+        if(r.Reason==null){title.ToolTip=r.Name;app.Children.Add(title);}
+        else {
+            var detail=Label(r.Reason+" · "+r.Protocol,ColorOf("#526581"),false);
+            detail.FontSize=12;
+            var lines=new StackPanel{VerticalAlignment=VerticalAlignment.Center};
+            lines.Children.Add(title);lines.Children.Add(detail);app.Children.Add(lines);
+            app.ToolTip=r.Name+"\n"+detail.Text+"\nWindows reported traffic, but NetMeter could not identify the application.";
+        }
+        grid.Children.Add(app);
         int col=0;
         foreach(var value in new[]{r.Down,r.Up,r.Total}){
             col++;
